@@ -1,0 +1,36 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@{
+    ViewData["Title"] = "Welcome to Consultation Tracker!";
+    Layout = "_Layout";
+}
+
+<div class="student-wrapper">
+    <div class="bg-overlay"></div>
+
+    <div class="container-fluid content-layer">
+        <div class="content-card text-center">
+
+            <div class="logo-circle">PUP</div>
+
+            <h3 class="fw-bold text-dark mb-1">Hi, PUPian!</h3>
+            <p class="text-secondary small mb-4">Please click or tap your destination.</p>
+
+            <div class="d-grid gap-3 my-2">
+                <a asp-controller="Account" asp-action="StudentLogin" class="btn btn-student text-white py-2.5 fw-semibold text-decoration-none shadow-sm">
+                    Student
+                </a>
+                <a asp-controller="Account" asp-action="AdminLogin" class="btn btn-admin text-white py-2.5 fw-semibold text-decoration-none shadow-sm">
+                    Admin
+                </a>
+            </div>
+
+            <p class="consent-text text-start">
+                By using this service, you understood and agree to the institutional <a href="#" class="text-primary fw-semibold">Terms of Use</a> and <a href="#" class="text-primary fw-semibold">Privacy Policy</a> guidelines.
+            </p>
+
+        </div>
+    </div>
+</div>

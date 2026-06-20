@@ -1,0 +1,90 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@{
+    ViewData["Title"] = "Student Login";
+    Layout = "_Layout";
+}
+
+@model Project_Tracker.Models.StudentLoginViewModel
+
+<div class="student-wrapper">
+    <div class="bg-overlay"></div>
+
+    <div class="container-fluid content-layer">
+        <div class="content-card text-center">
+
+            <div class="logo-circle">PUP</div>
+
+            <div class="text-center mb-4">
+                <h5 class="text-dark fw-semibold m-0">Sign in to start your session</h5>
+            </div>
+
+            <form method="post" asp-action="StudentLogin">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="mb-3">
+                    <input asp-for="StudentNo" class="form-control custom-input py-2" placeholder="Student Number"/>
+                    <span asp-validation-for="StudentNo" class="text-danger small text-start d-block"></span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-5">
+                        <select class="form-select custom-input py-2" name="BirthMonth">
+                            <option value="" disabled selected>Birth Month</option>
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+                    <div class="col-3">
+                        <select class="form-select custom-input py-2" name="BirthDay">
+                            <option value="" disabled selected>Day</option>
+                            @for (int i = 1; i <= 31; i++)
+                            {
+                                <option value="@i">@i</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <select class="form-select custom-input py-2" name="BirthYear">
+                            <option value="" disabled selected>Year</option>
+                            @for (int i = DateTime.Now.Year; i >= 1995; i--)
+                            {
+                                <option value="@i">@i</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <input asp-for="Password" type="password" class="form-control custom-input py-2" placeholder="Password"/>
+                    <span asp-validation-for="Password" class="text-danger small text-start d-block"></span>
+                </div>
+
+                <button type="submit" class="btn btn-signin text-white fw-semibold w-100 py-2 mb-2 shadow-sm">
+                    Sign in
+                </button>
+            </form>
+
+            <p class="consent-text text-start">
+                By using this service, you understood and agree to the institutional <a href="#" class="text-primary fw-semibold">Terms of Use</a> and <a href="#" class="text-primary fw-semibold">Privacy Policy</a> guidelines.
+            </p>
+
+            <a asp-action="Portal" class="btn btn-link btn-sm w-100 text-secondary text-decoration-none text-center mt-2">
+                ❮ Change Destination
+            </a>
+
+        </div>
+    </div>
+</div>

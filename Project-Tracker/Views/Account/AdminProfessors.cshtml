@@ -1,0 +1,336 @@
+﻿@{
+	Layout = "_AdminDashboardLayout";
+	ViewData["Title"] = "Manage Professors";
+	ViewData["ActivePage"] = "Professors";
+}
+
+@model Project_Tracker.Models.AdminDashboardViewModel
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+    <div>
+        <h4 class="fw-bold text-dark m-0">Faculty Directory</h4>
+        <p class="text-muted small m-0">Manage active professor profiles and recurring consultation blocks.</p>
+    </div>
+
+    <div>
+        <button type="button" class="btn text-white px-3 rounded-pill fw-semibold shadow-sm small mt-3" style="background-color: #800000; font-size: 0.85rem;" data-bs-toggle="modal" data-bs-target="#addProfessorModal">
+            <i class="bi bi-person-plus me-2"></i>Add New Professor
+        </button>
+    </div>
+</div>
+
+<div class="row g-4">
+    @if (Model.Professors == null || !Model.Professors.Any())
+    {
+        <div class="col-12">
+            <div class="card display-card p-5 text-center">
+                <i class="bi bi-people d-block fs-1 text-muted opacity-50 mb-2"></i>
+                <p class="text-muted m-0 small">No faculty schedules have been published into the database yet.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        @foreach (var prof in Model.Professors)
+        {
+            <div class="col-12 col-xl-6">
+                <div class="card display-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle prof-circle text-white d-flex align-items-center justify-content-center fw-bold fs-5">
+                                    @{
+                                        string avatarInitials = "FI";
+                                        if (!string.IsNullOrEmpty(prof.Name))
+                                        {
+                                            avatarInitials = prof.Name.Length >= 2 ? prof.Name.Substring(0, 2).ToUpper() : prof.Name.ToUpper();
+                                        }
+                                    }
+                                    @avatarInitials
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold text-dark m-0">@prof.Name</h5>
+                                    <small class="text-muted d-block"><i class="bi bi-envelope me-1"></i>@prof.Email</small>
+                                    <small class="text-muted d-block"><i class="bi bi-geo-alt me-1"></i>@prof.OfficeRoom</small>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-row align-items-center gap-2 justify-content-end">
+                                <span class="badge rounded-pill px-3 py-1.5 @(prof.Course == "BSCS" ? "badge-bscs" : "badge-bsit")" style="font-size: 0.85rem;">
+                                    @prof.Course
+                                </span>
+                                
+                                <button type="button" class="btn btn-sm btn-outline-secondary px-2 rounded-3 open-add-time-modal"
+                                        data-prof-id="@prof.Id"
+                                        data-prof-name="@prof.Name">
+                                    <i class="bi bi-plus-circle"></i>
+                                </button>
+
+                                <button type="button" class="btn btn-sm btn-outline-danger px-2 rounded-3 delete-prof-btn"
+                                        data-prof-id="@prof.Id"
+                                        data-prof-name="@prof.Name">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <hr class="text-muted my-3 opacity-25" />
+                        <h6 class="text-dark fw-bold small mb-2"><i class="bi bi-calendar3 me-2 text-secondary"></i>Available Consultation:</h6>
+
+                        @if (prof.Availabilities == null || !prof.Availabilities.Any())
+                        {
+                            <span class="text-muted small d-block my-2 ps-1">No active available time blocks posted for this week.</span>
+                        }
+                        else
+                        {
+                            @foreach (var dayGroup in prof.Availabilities.GroupBy(s => s.Day).OrderBy(g => g.Key))
+                            {
+                                <div class="mb-2">
+                                    <span class="day-label fw-semibold d-block mb-2">Day @dayGroup.Key:</span>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach (var slot in dayGroup)
+                                        {
+                                            string formattedTime = DateTime.Today.Add(slot.StartTime).ToString("hh:mm tt").ToLower();
+
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-slot fw-medium py-1 px-2.5 rounded-pill slot-delete-pill"
+                                                    data-slot-id="@slot.Id"
+                                                    data-prof-name="@prof.Name"
+                                                    data-slot-details="@dayGroup.Key at @formattedTime">
+                                                <i class="bi bi-x-circle"></i> @formattedTime
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<div class="modal fade" id="addProfessorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom-0 pt-4 px-4 pb-0">
+                <h5 class="fw-bold text-dark m-0">Add Faculty Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form method="post" asp-controller="Account" asp-action="AddProfessor">
+                <input type="hidden" name="adminId" value="@Model.AdminProfile.Id" />
+
+                <div class="modal-body px-4 pb-4">
+
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-semibold mb-1">Full Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g., Prof. Juan Dela Cruz" required style="font-size: 0.85rem;" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-semibold mb-1">Email Address</label>
+                        <input type="email" name="email" class="form-control" placeholder="e.g., juandelacruz@student.pup.edu.ph" required style="font-size: 0.85rem;" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-semibold mb-1">Office / Room</label>
+                        <input type="text" name="officeRoom" class="form-control" placeholder="e.g., CCIS Faculty Room - Office A" style="font-size: 0.85rem;" />
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label text-secondary small fw-semibold mb-1">Department</label>
+                        <select name="course" class="form-select" style="font-size: 0.85rem;">
+                            <option value="" selected disabled hidden>Choose a course...</option>
+                            <option value="BSCS">BSCS</option>
+                            <option value="BSIT">BSIT</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-top-0 px-4 pb-4 pt-0">
+                    <button type="button" class="btn btn-light px-4 rounded-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn text-white px-4 rounded-3" style="background-color: #800000;">Create Professor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addTimeSlotModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom-0 pt-4 px-4 pb-0">
+                <h5 class="fw-bold text-dark m-0">Add Availability Block</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form method="post" asp-action="AddAvailability">
+                <input type="hidden" name="adminId" value="@Model.AdminProfile.Id" />
+                <input type="hidden" name="professorId" id="slotProfessorId" />
+
+                <div class="modal-body px-4 pb-4">
+
+                    <div class="p-3 bg-light rounded-3 mb-3 border text-start">
+                        <div style="font-size: 0.85rem;"><span class="text-muted">Faculty Member:</span> <strong id="slotDisplayProfName" class="text-dark ms-1"></strong></div>
+                        <div class="mt-1" style="font-size: 0.85rem;"><span class="text-muted">Selected Schedule:</span> <strong id="displayScheduleBlock" class="text-danger ms-1"></strong></div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label text-secondary small fw-semibold mb-2">Target Weekday</label>
+                        <select name="day" id="selectTargetDay" class="form-select" style="font-size: 0.85rem;">
+                            <option value="" selected disabled hidden>Choose a weekday...</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label text-secondary small fw-semibold mb-2">Start Time</label>
+                        <input type="time" name="startHour" id="inputStartHour" class="form-control" required style="font-size: 0.85rem;" />
+                    </div>
+                </div>
+
+                <div class="modal-footer border-top-0 px-4 pb-4 pt-0">
+                    <button type="button" class="btn btn-light px-4 rounded-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn text-white px-4 rounded-3" style="background-color: #800000;">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteProfModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-body p-4 text-center">
+                <i class="bi bi-exclamation-octagon-fill text-danger fs-1 d-block mb-2"></i>
+                <h5 class="fw-bold text-dark mb-3">Remove Professor?</h5>
+                <p class="text-muted mb-4 small">Are you sure you want to completely remove <strong class="text-dark" id="deleteProfTargetName"></strong> from the view?</p>
+
+                <form id="deleteProfForm" asp-action="DeleteProfessor" method="post">
+                    <input type="hidden" name="id" id="deleteProfTargetId" />
+                    <input type="hidden" name="adminId" value="@Model.AdminProfile.Id" />
+
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="button" class="btn btn-light px-4 py-2 rounded-3 w-50" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn text-white px-4 p-2 rounded-3 w-50" style="background-color: #800000;">
+                            Confirm Delete
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteSlotModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-body p-4 text-center">
+                <i class="bi bi-calendar-x-fill text-danger fs-1 d-block mb-2"></i>
+                <h5 class="fw-bold text-dark mb-3">Remove Availability Slot?</h5>
+                <p class="text-muted mb-4 small">Remove the slot <strong class="text-danger" id="deleteSlotTargetDetails"></strong> assigned to <strong class="text-dark" id="deleteSlotTargetProf"></strong>?</p>
+
+                <form id="deleteSlotForm" asp-action="DeleteAvailabilitySlot" method="post">
+                    <input type="hidden" name="id" id="deleteSlotTargetId" />
+                    <input type="hidden" name="adminId" value="@Model.AdminProfile.Id" />
+
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="button" class="btn btn-light px-4 py-2 rounded-3 w-50" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn text-white px-4 py-2 rounded-3 w-50" style="background-color: #800000;">
+                            Remove Slot
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const timeSlotModal = new bootstrap.Modal(document.getElementById('addTimeSlotModal'));
+
+            const txtProfId = document.getElementById('slotProfessorId');
+            const lblProfName = document.getElementById('slotDisplayProfName');
+            const labelSchedulePreview = document.getElementById('displayScheduleBlock');
+
+            const selectDay = document.getElementById('selectTargetDay');
+            const selectTime = document.getElementById('inputStartHour');
+
+            document.querySelectorAll('.open-add-time-modal').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    txtProfId.value = this.getAttribute('data-prof-id');
+                    lblProfName.innerText = this.getAttribute('data-prof-name');
+
+                    selectTime.value = "";
+                    updateSchedulePreviewString();
+
+                    timeSlotModal.show();
+                });
+            });
+
+            selectDay.addEventListener('change', updateSchedulePreviewString);
+            selectTime.addEventListener('input', updateSchedulePreviewString);
+
+            function updateSchedulePreviewString() {
+                const exactDate = selectDay.value;
+                let timeRange = selectTime.value;
+
+                if (!exactDate || !timeRange) {
+                    labelSchedulePreview.innerText = "Select entries below";
+                    return;
+                } else {
+                    const timeParts = timeRange.split(':');
+                    let hours = parseInt(timeParts[0], 10);
+                    const minutes = timeParts[1];
+                    const suffix = hours >= 12 ? 'pm' : 'am';
+                    hours = hours % 12 || 12;
+                    timeRange = `${hours}:${minutes} ${suffix}`;
+                }
+
+                labelSchedulePreview.innerText = `${exactDate} • ${timeRange}`;
+            }
+
+            const deleteProfModal = new bootstrap.Modal(document.getElementById('deleteProfModal'));
+
+            document.querySelectorAll('.delete-prof-btn').forEach(button => {
+                button.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    const profId = this.getAttribute('data-prof-id');
+                    const profName = this.getAttribute('data-prof-name');
+
+                    document.getElementById('deleteProfTargetId').value = profId;
+                    document.getElementById('deleteProfTargetName').innerText = profName;
+
+                    deleteProfModal.show();
+                });
+            });
+
+            const deleteSlotModal = new bootstrap.Modal(document.getElementById('deleteSlotModal'));
+
+            document.querySelectorAll('.slot-delete-pill').forEach(button => {
+                button.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    const slotId = this.getAttribute('data-slot-id');
+                    const profName = this.getAttribute('data-prof-name');
+                    const slotDetails = this.getAttribute('data-slot-details');
+
+                    document.getElementById('deleteSlotTargetId').value = slotId;
+                    document.getElementById('deleteSlotTargetProf').innerText = profName;
+                    document.getElementById('deleteSlotTargetDetails').innerText = slotDetails;
+
+                    deleteSlotModal.show();
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,52 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@{
+    ViewData["Title"] = "Admin Login";
+    Layout = "_Layout";
+}
+
+@model Project_Tracker.Models.AdminLoginViewModel
+
+<div class="student-wrapper">
+    <div class="bg-overlay"></div>
+
+    <div class="container-fluid content-layer">
+        <div class="content-card text-center">
+
+            <div class="logo-circle">PUP</div>
+
+            <div class="text-center mb-4">
+                <h5 class="text-dark fw-semibold m-0">Sign in to start your session</h5>
+            </div>
+
+            <form method="post" asp-action="AdminLogin">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="mb-3">
+                    <input asp-for="Username" class="form-control custom-input py-2" placeholder="Username" />
+                    <span asp-validation-for="Username" class="text-danger small text-start d-block"></span>
+                </div>
+
+                <div class="mb-4">
+                    <input asp-for="Password" type="password" class="form-control custom-input py-2" placeholder="Password" />
+                    <span asp-validation-for="Password" class="text-danger small text-start d-block"></span>
+                </div>
+
+                <button type="submit" class="btn btn-admin text-white fw-semibold w-100 py-2 mb-2 shadow-sm">
+                    Sign in
+                </button>
+            </form>
+
+            <p class="consent-text text-start">
+                By using this service, you understood and agree to the institutional <a href="#" class="text-primary fw-semibold">Terms of Use</a> and <a href="#" class="text-primary fw-semibold">Privacy Policy</a> guidelines.
+            </p>
+
+            <a asp-action="Portal" class="btn btn-link btn-sm w-100 text-secondary text-decoration-none text-center mt-2">
+                ❮ Change Destination
+            </a>
+
+        </div>
+    </div>
+</div>

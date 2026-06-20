@@ -1,0 +1,141 @@
+﻿@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Student Dashboard";
+	ViewData["ActivePage"] = "Dashboard";
+}
+
+@model Project_Tracker.Models.StudentDashboardViewModel
+
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card welcome-banner p-4 text-white">
+            <h1 class="fw-bold m-0">Welcome back, PUPian!</h1>
+            <p class="m-0 mt-1 opacity-75">Manage your upcoming academic consultations and tracking metrics effortlessly.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="card display-card p-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-secondary small fw-medium">Pending Schedules</span>
+                    <h3 class="fw-bold text-dark m-0 mt-1">
+                        @ViewBag.PendingCount
+                    </h3>
+                </div>
+                <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 fs-3">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="card display-card p-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-secondary small fw-medium">Approved Slots</span>
+                    <h3 class="fw-bold text-dark m-0 mt-1">
+                        @ViewBag.ApprovedCount
+                    </h3>
+                </div>
+                <div class="bg-success bg-opacity-10 text-success rounded-3 p-3 fs-3">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="card display-card p-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-secondary small fw-medium">Completed Reviews</span>
+                    <h3 class="fw-bold text-dark m-0 mt-1">
+                        @ViewBag.CompletedCount
+                    </h3>
+                </div>
+                <div class="bg-info bg-opacity-10 text-info rounded-3 p-3 fs-3">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card display-card p-4">
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="fw-bold text-dark m-0">Recent Active Consultations</h5>
+                    <p class="text-muted small m-0">These are all your current upcoming schedules and pending tracking requests.</p>
+                </div>
+                <span class="badge badge-total-sessions rounded-pill text-white px-3 py-2">
+                    @(Model.Appointments?.Count() ?? 0) Total Sessions
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle m-0" style="table-layout: fixed; width: 100%;">
+                    <thead class="table-light text-secondary small">
+                        <tr>
+                            <th style="width: 25%;">Professor</th>
+                            <th style="width: 25%;">Purpose</th>
+                            <th style="width: 30%;">Scheduled Date & Time</th>
+                            <th style="width: 20%;" class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Appointments == null || !Model.Appointments.Any())
+                        {
+                            <tr>
+                                <td colspan="4" class="py-4 text-center text-muted small">
+                                    <i class="bi bi-folder-x d-block fs-3 mb-2"></i>
+                                    No active appointments found in your database records.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var appointment in Model.Appointments)
+                            {
+                                <tr>
+                                    <td class="fw-semibold text-dark">
+                                        @appointment.ProfessorName
+                                    </td>
+                                    <td>
+                                        <span class="text-dark fw-medium d-block text-truncate" style="max-width: 100%;">
+                                            @appointment.Topic
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-clock me-1 text-muted"></i> @appointment.ScheduledDateTime.ToString("MMMM dd, yyyy • hh:mm tt")
+                                    </td>
+                                    <td class="text-center">
+                                        @if (appointment.Status == "Pending")
+                                        {
+                                            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">Pending</span>
+                                        }
+                                        else if (appointment.Status == "Approved")
+                                        {
+                                            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">Approved</span>
+                                        }
+                                        else if (appointment.Status == "Declined")
+                                        {
+                                            <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill">@appointment.Status</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,201 @@
+﻿@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Faculty Directory";
+    ViewData["ActivePage"] = "Professors";
+}
+
+@model Project_Tracker.Models.StudentDashboardViewModel
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h4 class="fw-bold text-dark m-0">Faculty Directory</h4>
+        <p class="text-muted small m-0">Browse through official instructors, view their organized fixed availability schedules, and request slots instantly.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    @if (Model.Professors == null || !Model.Professors.Any())
+    {
+        <div class="col-12">
+            <div class="card display-card p-5 text-center">
+                <i class="bi bi-people d-block fs-1 text-muted opacity-50 mb-2"></i>
+                <p class="text-muted m-0 small">No faculty schedules have been published into the database yet.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        @foreach (var prof in Model.Professors)
+        {
+            <div class="col-12 col-xl-6">
+                <div class="card display-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle prof-circle text-white d-flex align-items-center justify-content-center fw-bold fs-5">
+                                    @{
+                                        string avatarInitials = "FI";
+                                        if (!string.IsNullOrEmpty(prof.Name))
+                                        {
+                                            avatarInitials = prof.Name.Length >= 2 ? prof.Name.Substring(0, 2).ToUpper() : prof.Name.ToUpper();
+                                        }
+                                    }
+                                    @avatarInitials
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold text-dark m-0">@prof.Name</h5>
+                                    <small class="text-muted d-block"><i class="bi bi-envelope me-1"></i>@prof.Email</small>
+                                    <small class="text-muted d-block"><i class="bi bi-geo-alt me-1"></i>@prof.OfficeRoom</small>
+                                </div>
+                            </div>
+                            <span class="badge rounded-pill px-3 py-1.5 @(prof.Course == "BSCS" ? "badge-bscs" : "badge-bsit")" style="font-size: 0.85rem;">
+                                @prof.Course
+                            </span>
+                        </div>
+
+                        <hr class="text-muted my-3 opacity-25" />
+                        <h6 class="text-dark fw-bold small mb-2"><i class="bi bi-calendar3 me-2 text-secondary"></i>Available Consultation:</h6>
+
+                        @if (prof.Availabilities == null || !prof.Availabilities.Any())
+                        {
+                            <span class="text-muted small d-block my-2 ps-1">No active available time blocks posted for this week.</span>
+                        }
+                        else
+                        {
+                            @foreach (var dayGroup in prof.Availabilities.GroupBy(s => s.Day).OrderBy(g => g.Key))
+                            {
+                                <div class="mb-2">
+                                    <span class="day-label fw-semibold d-block mb-2">Day @dayGroup.Key:</span>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach (var slot in dayGroup)
+                                        {
+                                            string formattedTime = DateTime.Today.Add(slot.StartTime).ToString("hh:mm tt").ToLower();
+                                            string slotKey = $"{prof.Id}-{slot.Day}-{formattedTime}";
+                                            bool isSlotTaken = ((List<string>)ViewBag.TakenSlots).Contains(slotKey);
+
+                                            @if (isSlotTaken)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-light border fw-medium text-muted px-2.5 rounded-pill"
+                                                        style="font-size: 0.85rem; opacity: 0.8; cursor: not-allowed;"
+                                                        disabled>
+                                                    <i class="bi bi-dash-circle me-1"></i> @formattedTime
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                            <button type="button" class="btn btn-sm btn-slot fw-medium py-1 px-2.5 rounded-pill slot-booking"
+                                                    data-prof-name="@prof.Name"
+                                                    data-track="@prof.Course"
+                                                    data-slot-day="Day @slot.Day"
+                                                    data-slot-time="@formattedTime">
+                                                <i class="bi bi-plus-circle me-1"></i> @formattedTime
+                                            </button>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<div class="modal fade" id="confirmBookingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom-0 pt-4 px-4 pb-0">
+                <h5 class="fw-bold text-dark m-0">Confirm Consultation Request</h5>
+                <button type="button" class="btn-close" data-bs-toggle="modal" aria-label="Close"></button>
+            </div>
+
+            <form method="post" asp-controller="Account" asp-action="CreateAppointment">
+                <div class="modal-body px-4 pb-4">
+                    <p class="text-muted small mb-3">Confirm your appointment request for this selected time slot. Please specify your topic details below.</p>
+
+                    <input type="hidden" name="studentId" value="@Model.StudentProfile.Id" />
+                    <input type="hidden" name="ProfessorName" id="modalProfName" />
+                    <input type="hidden" name="DepartmentTrack" id="modalDeptTrack" />
+
+                    <input type="hidden" name="TargetDay" id="modalTargetDay" />
+                    <input type="hidden" name="TargetTimeRange" id="modalTime" />
+
+                    <div class="p-3 rounded-3 mb-3 bg-light border">
+                        <div class="small mb-1"><span class="text-secondary">Professor:</span> <strong class="text-dark ms-1" id="displayProfName"></strong></div>
+                        <div class="small mb-1"><span class="text-secondary">Course:</span> <strong class="text-dark ms-1" id="displayDeptTrack"></strong></div>
+                        <div class="small"><span class="text-secondary">Schedule:</span> <strong class="text-success ms-1" id="displayScheduleBlock"></strong></div>
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label text-secondary small fw-semibold">Consultation Topic</label>
+                        <textarea class="form-control text-muted" name="Topic" rows="3" placeholder="Provide a brief context description for your consultation..." style="font-size: 0.80rem;" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 px-4 pb-4 pt-0">
+                    <button type="button" class="btn btn-light px-4 rounded-3" data-bs-dismiss="modal">Dismiss</button>
+                    <button type="submit" class="btn text-white px-4 rounded-3" style="background-color: #800000;">Submit Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const slotButtons = document.querySelectorAll('.slot-booking');
+            const bookingModal = new bootstrap.Modal(document.getElementById('confirmBookingModal'));
+
+            slotButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const profName = this.getAttribute('data-prof-name');
+                    const track = this.getAttribute('data-track');
+                    const dayStr = this.getAttribute('data-slot-day');
+                    const timeRange = this.getAttribute('data-slot-time');
+
+                    function convertToActualDate(inputDayString) {
+                        const dayName = inputDayString.replace("Day ", "").trim().toLowerCase();
+
+                        const dayMap = {
+                            'sunday': 0, 'monday': 1, 'tuesday': 2, 'wednesday': 3,
+                            'thursday': 4, 'friday': 5, 'saturday': 6
+                        };
+
+                        const targetDayIndex = dayMap[dayName] !== undefined ? dayMap[dayName] : 1;
+
+                        const today = new Date();
+                        const currentDayOfWeek = today.getDay();
+
+                        const distanceToMonday = currentDayOfWeek === 0 ? -6 : 1 - currentDayOfWeek;
+                        const currentMonday = new Date(today);
+                        currentMonday.setDate(today.getDate() + distanceToMonday);
+
+                        const targetCalendarDate = new Date(currentMonday);
+                        targetCalendarDate.setDate(currentMonday.getDate() + (targetDayIndex - 1));
+
+                        return targetCalendarDate.toLocaleDateString('en-US', {
+                            month: 'long',
+                            day: '2-digit',
+                            year: 'numeric'
+                        });
+                    }
+
+                    const exactDate = convertToActualDate(dayStr);
+
+                    document.getElementById('modalProfName').value = profName;
+                    document.getElementById('modalDeptTrack').value = track;
+                    document.getElementById('modalTargetDay').value = dayStr;
+                    document.getElementById('modalTime').value = timeRange;
+
+                    document.getElementById('displayProfName').innerText = profName;
+                    document.getElementById('displayDeptTrack').innerText = track;
+                    document.getElementById('displayScheduleBlock').innerText = `${exactDate} • ${timeRange}`;
+
+                    bookingModal.show();
+                });
+            });
+        });
+    </script>
+}

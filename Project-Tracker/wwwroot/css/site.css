@@ -1,0 +1,359 @@
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+/*
+body {
+  margin-bottom: 60px;
+} */
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+
+
+/* Portal & Student Login Page */
+:root {
+    --brand-maroon: #800000;
+    --brand-maroon-dark: #5e0000;
+    --workspace-bg: #f8f9fa;
+}
+
+.student-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    min-height: 100vh;
+    background-image: url('https://imgur.com/bNWjSb7.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    box-sizing: border-box;
+    z-index: 1000;
+}
+
+.bg-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(128, 0, 0, 0.60);
+    z-index: 1001;
+}
+
+.content-layer {
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+    z-index: 1002;
+}
+
+.content-card {
+    background-color: #ffffff;
+    border-radius: 25px;
+    padding: 2.8rem 2rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+}
+
+.logo-circle {
+    background-color: var(--brand-maroon);
+    border-radius: 50%;
+    width: 90px;
+    height: 90px;
+    color: #ffffff;
+    font-size: 1.5rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem auto;
+}
+
+.custom-input {
+    border: 1px solid #ced4da !important;
+    border-radius: 4px !important;
+    color: #495057;
+}
+
+    .custom-input::placeholder {
+        color: #adb5bd;
+        opacity: 0.9;
+    }
+
+.btn-student, .btn-signin {
+    background-color: #0056b3;
+    border: none;
+    color: white;
+}
+
+    .btn-student:hover, .btn-signin:hover {
+        background-color: #004085 !important;
+        transform: translateY(-1px);
+    }
+
+.btn-admin {
+    background-color: #dc3545;
+    border: none;
+}
+
+    .btn-admin:hover {
+        background-color: #bd2130 !important;
+        transform: translateY(-1px);
+    }
+
+.consent-text {
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #6c757d;
+    margin-top: 1.5rem;
+}
+
+
+
+/* Dashboard Layout */
+body.dashboard-theme {
+    background-color: var(--workspace-bg);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow-x: hidden;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    width: 260px;
+    background-color: var(--brand-maroon);
+    box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.sidebar-brand {
+    height: 70px;
+    display: flex;
+    align-items: center;
+    padding: 0 1.5rem;
+    background-color: var(--brand-maroon-dark);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-nav {
+    padding: 1.5rem 0;
+    height: calc(100vh - 70px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.nav-link-custom {
+    display: flex;
+    align-items: center;
+    padding: 0.8rem 1.5rem;
+    color: rgba(255, 255, 255, 0.75);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border-left: 4px solid transparent;
+}
+
+    .nav-link-custom i {
+        font-size: 1.2rem;
+        margin-right: 1rem;
+    }
+
+    .nav-link-custom:hover {
+        color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-link-custom.active {
+        color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.12);
+        border-left-color: #ffc107;
+    }
+
+.main-content {
+    margin-left: 260px;
+    min-height: 100vh;
+    transition: all 0.3s ease;
+}
+
+.top-navbar {
+    height: 70px;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e9ecef;
+    display: flex;
+    align-items: center;
+    padding: 0 2rem;
+}
+
+.workspace-padding {
+    padding: 2rem;
+}
+
+@media (max-width: 991.98px) {
+    .sidebar {
+        margin-left: -260px;
+    }
+
+        .sidebar.active {
+            margin-left: 0;
+        }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+        .main-content.active-shifted {
+            margin-left: 260px;
+        }
+}
+
+
+/* Student Dashboard */
+.welcome-banner {
+    background: linear-gradient(135deg, var(--brand-maroon), #b22222);
+    border-radius: 1rem !important;
+}
+
+.display-card {
+    background-color: #ffffff;
+    border: none !important;
+    border-radius: 1rem !important;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+}
+
+.badge-total-sessions {
+    background-color: var(--brand-maroon);
+    font-size: 0.70rem;
+}
+
+
+/* Student Appointments */
+.nav-pills-desk .nav-link {
+    border: 1px solid transparent;
+    transition: all 0.2s ease-in-out;
+    background-color: transparent;
+}
+
+    .nav-pills-desk .nav-link:hover {
+        background-color: transparent !important;
+    }
+
+.nav-pills-desk #pending-tab {
+    color: #6c757d;
+}
+
+    .nav-pills-desk #pending-tab:hover {
+        color: #0d6efd !important;
+    }
+
+    .nav-pills-desk #pending-tab.active {
+        background-color: #0d6efd !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+    }
+
+.nav-pills-desk #approved-tab {
+    color: #6c757d;
+}
+
+    .nav-pills-desk #approved-tab:hover {
+        color: #198754 !important;
+    }
+
+    .nav-pills-desk #approved-tab.active {
+        background-color: #198754 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(25, 135, 84, 0.25) !important;
+    }
+
+.nav-pills-desk #declined-tab {
+    color: #6c757d;
+}
+
+    .nav-pills-desk #declined-tab:hover {
+        color: #dc3545 !important;
+    }
+
+    .nav-pills-desk #declined-tab.active {
+        background-color: #dc3545 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.25) !important;
+    }
+
+
+/* Student Professors */
+.prof-circle {
+    width: 50px;
+    height: 50px;
+    background-color: var(--brand-maroon);
+    flex-shrink: 0;
+}
+
+.badge-bscs {
+    background-color: #e6f2ff;
+    color: #0d6efd;
+}
+
+.badge-bsit {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.day-label {
+    color: var(--bs-secondary-color);
+    font-size: 0.8rem;
+    letter-spacing: 0.025rem;
+}
+
+.btn-slot {
+    font-size: 0.75rem !important;
+    border: 1px solid rgba(128, 0, 0, 0.2) !important;
+    color: var(--brand-maroon) !important;
+    background-color: transparent;
+    transition: all 0.2s ease-in-out;
+}
+
+    .btn-slot:hover {
+        color: #ffffff !important;
+        background-color: var(--brand-maroon) !important;
+        border-color: var(--brand-maroon) !important;
+        transform: translateY(-1px);
+    }
+
+
+
